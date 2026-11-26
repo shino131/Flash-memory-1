@@ -530,7 +530,7 @@ async function saveFile(blob, name, type) {
 $('#tIn').addEventListener('click', () => $('#tFile').click());
 $('#tFile').addEventListener('change', () => { const f = $('#tFile').files[0]; $('#tFile').value = ''; importTheme(f); });
 $('#tTpl').addEventListener('click', async () => {
-  const tpl = { app: MEL_APP, version: 1, help: 'phrases: كل جملة قائمة نغمات (C4 وF#5 وBb3، الأوكتاف 1 إلى 7). كل رقم في اللعبة يعزف جملة كاملة موزعة على ضغطاته، فاجعل كل جملة 8 نغمات أو أكثر ليتسع لها المستوى. للنغمات المتزامنة: C4+E4+G4', melodies: [{ name: 'فريه جاك', phrases: [['C4', 'D4', 'E4', 'C4', 'C4', 'D4', 'E4', 'C4'], ['E4', 'F4', 'G4', 'E4', 'F4', 'G4'], ['G4', 'A4', 'G4', 'F4', 'E4', 'C4', 'G4', 'A4', 'G4', 'F4', 'E4', 'C4'], ['C4', 'G3', 'C4', 'C4', 'G3', 'C4']] }] };
+  const tpl = { app: THEME_APP, version: 1, themes: [{ name: 'اسم الثيم', description: 'وصف قصير (اختياري)', scheme: 'light', colors: Object.assign({}, BASE) }] };
   const r = await saveFile(new Blob([JSON.stringify(tpl, null, 1)], { type: 'application/json' }), 'flash-memory-game-theme-template.json', 'application/json');
   TMSG = { err: r !== 'ok', text: r === 'ok' ? 'تم حفظ الملف النموذجي. عدّل الألوان ثم استورده.' : 'أُلغي الحفظ.' }; renderThemes();
 });
@@ -552,41 +552,33 @@ $('#bFile').addEventListener('change', async () => {
 });
 
 /* ===== المقطوعات (ملك عام) + استيراد مقطوعة خاصة ===== */
-const toPhrase = p => (Array.isArray(p) ? p : String(p).trim().split(/\s+/)).slice(0, 40).map(parseStep).filter(Boolean);
 const BUILT = [
-  { id: 'ode', name: 'نشيد الفرح (بيتهوفن)', p: 'E4 E4 F4 G4 G4 F4 E4 D4 | C4 C4 D4 E4 E4 D4 D4 | E4 E4 F4 G4 G4 F4 E4 D4 | C4 C4 D4 E4 D4 C4 C4 | D4 D4 E4 C4 D4 E4 F4 E4 C4 | D4 E4 F4 E4 D4 C4 D4 G3 | E4 E4 F4 G4 G4 F4 E4 D4 | C4 C4 D4 E4 D4 C4 C4' },
-  { id: 'elise', name: 'إلى إليز (بيتهوفن)', p: 'E5 D#5 E5 D#5 E5 B4 D5 C5 A4 | C4 E4 A4 B4 | E4 G#4 B4 C5 | E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4 | C4 E4 A4 B4 | E4 C5 B4 A4' },
-  { id: 'twinkle', name: 'Twinkle Twinkle', p: 'C4 C4 G4 G4 A4 A4 G4 | F4 F4 E4 E4 D4 D4 C4 | G4 G4 F4 F4 E4 E4 D4 | G4 G4 F4 F4 E4 E4 D4 | C4 C4 G4 G4 A4 A4 G4 | F4 F4 E4 E4 D4 D4 C4' },
-  { id: 'bday', name: 'عيد ميلاد سعيد', p: 'G4 G4 A4 G4 C5 B4 | G4 G4 A4 G4 D5 C5 | G4 G4 G5 E5 C5 B4 A4 | F5 F5 E5 C5 D5 C5' },
-  { id: 'mary', name: 'ماري وخروفها الصغير', p: 'E4 D4 C4 D4 E4 E4 E4 | D4 D4 D4 E4 G4 G4 | E4 D4 C4 D4 E4 E4 E4 | E4 D4 D4 E4 D4 C4' }
-].map(m => ({ id: m.id, name: m.name, builtin: true, phrases: m.p.split('|').map(toPhrase) }));
-const MKEY = 'flashMemoryGameMelodies', PKEY = 'flashMemoryGameMelodyPos2', MEL_APP = 'flash-memory-melody';
+  { id: 'ode', name: 'نشيد الفرح (بيتهوفن)', notes: 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4 D4 D4 E4 C4 D4 E4 F4 E4 C4 D4 E4 F4 E4 D4 C4 D4 G3' },
+  { id: 'elise', name: 'إلى إليز (بيتهوفن)', notes: 'E5 D#5 E5 D#5 E5 B4 D5 C5 A4 C4 E4 A4 B4 E4 G#4 B4 C5 E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4 C4 E4 A4 B4 E4 C5 B4 A4' },
+  { id: 'twinkle', name: 'Twinkle Twinkle', notes: 'C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4 G4 G4 F4 F4 E4 E4 D4 G4 G4 F4 F4 E4 E4 D4 C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4' },
+  { id: 'bday', name: 'عيد ميلاد سعيد', notes: 'G4 G4 A4 G4 C5 B4 G4 G4 A4 G4 D5 C5 G4 G4 G5 E5 C5 B4 A4 F5 F5 E5 C5 D5 C5' },
+  { id: 'mary', name: 'ماري وخروفها الصغير', notes: 'E4 D4 C4 D4 E4 E4 E4 D4 D4 D4 E4 G4 G4 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4' }
+].map(m => ({ id: m.id, name: m.name, builtin: true, steps: m.notes.split(/\s+/).map(parseStep) }));
+const MKEY = 'flashMemoryGameMelodies', PKEY = 'flashMemoryGameMelodyPos', MEL_APP = 'flash-memory-melody';
 let custom = [], POS = {}, MMSG = null, posT = 0;
 const allMel = () => BUILT.concat(custom), curMel = () => allMel().find(m => m.id === UI.mel) || BUILT[0];
-function chunk(flat) { const out = []; for (let i = 0; i < flat.length; i += 8) out.push(flat.slice(i, i + 8)); if (out.length > 1 && out[out.length - 1].length < 4) out[out.length - 2] = out[out.length - 2].concat(out.pop()); return out; }
 function cleanMelody(r) {
-  if (!r || typeof r !== 'object') return null; const name = typeof r.name === 'string' ? r.name.trim().slice(0, 40) : ''; if (!name) return null;
-  let raw = Array.isArray(r.phrases) ? r.phrases : Array.isArray(r.notes) ? chunk(r.notes) : null; if (!raw) return null;
-  const src = [], phrases = []; raw.slice(0, 200).forEach(p => { const ph = toPhrase(p); if (ph.length) { phrases.push(ph); src.push(Array.isArray(p) ? p.slice(0, 40).map(x => Array.isArray(x) ? x.slice(0, 4).map(String) : String(x).trim()) : String(p).trim()); } });
-  if (!phrases.length || phrases.reduce((n, p) => n + p.length, 0) < 2) return null; return { id: 'm' + hash(name.toLowerCase()), name, src, phrases };
+  if (!r || typeof r !== 'object') return null; const name = typeof r.name === 'string' ? r.name.trim().slice(0, 40) : ''; if (!name || !Array.isArray(r.notes)) return null;
+  const notes = [], steps = []; r.notes.slice(0, 2000).forEach(x => { const st = parseStep(x); if (st) { notes.push(Array.isArray(x) ? x.slice(0, 4).map(String) : String(x).trim()); steps.push(st); } });
+  if (steps.length < 2) return null; return { id: 'm' + hash(name.toLowerCase()), name, notes, steps };
 }
-function loadMelodies() { try { const l = JSON.parse(store.get(MKEY) || '[]'); if (Array.isArray(l)) custom = l.slice(0, 12).map(x => cleanMelody({ name: x && x.name, phrases: x && x.src, notes: x && !x.src ? x.notes : null })).filter(Boolean); } catch (e) {} try { const p = JSON.parse(store.get(PKEY) || '{}'); if (p && typeof p === 'object') POS = p; } catch (e) {} }
-const saveMelodies = () => store.set(MKEY, JSON.stringify(custom.map(m => ({ id: m.id, name: m.name, src: m.src }))));
+function loadMelodies() { try { const l = JSON.parse(store.get(MKEY) || '[]'); if (Array.isArray(l)) custom = l.slice(0, 12).map(cleanMelody).filter(Boolean); } catch (e) {} try { const p = JSON.parse(store.get(PKEY) || '{}'); if (p && typeof p === 'object') POS = p; } catch (e) {} }
+const saveMelodies = () => store.set(MKEY, JSON.stringify(custom.map(m => ({ id: m.id, name: m.name, notes: m.notes }))));
 const savePos = () => { clearTimeout(posT); posT = 0; store.set(PKEY, JSON.stringify(POS)); };
-function playPress(m, base, i) {   // الجملة تُوزَّع على ضغطات الرقم؛ الضغطة قد تعزف عدة نغمات متتابعة بسرعة
-  const ph = m.phrases[base % m.phrases.length], n = ph.length, L = level;
-  if (n >= L) { const from = Math.floor(i * n / L), to = Math.floor((i + 1) * n / L); for (let k = from; k < to; k++) setTimeout(() => { if (AC) playStep(ph[k]); }, (k - from) * 95); }
-  else playStep(ph[Math.min(n - 1, Math.floor(i * n / L))]);
+function nextNote(i) {   // i = ترتيب الضغطة داخل الرقم؛ كل رقم = جملة موسيقية بطول المستوى
+  const m = curMel(), a = ensureAudio(); if (!m || !a) return; const L = m.steps.length, base = POS[m.id] || 0;
+  playStep(m.steps[(base + i) % L]);
+  if (i + 1 >= level) { POS[m.id] = (base + level) % L; if (!posT) posT = setTimeout(() => { posT = 0; savePos(); updPos(); }, 400); }   // تُحفظ الجملة عند اكتمالها فقط
 }
-function nextNote(i) {
-  const m = curMel(), a = ensureAudio(); if (!m || !a) return; const P = m.phrases.length, base = (POS[m.id] || 0) % P;
-  playPress(m, base, i);
-  if (i + 1 >= level) { POS[m.id] = (base + 1) % P; if (!posT) posT = setTimeout(() => { posT = 0; savePos(); updPos(); }, 400); }   // تُحفظ الجملة عند اكتمال الرقم فقط
-}
-function updPos() { const el = $('#mPos'); if (!el) return; const m = curMel(); el.textContent = 'الجملة التالية: ' + (((POS[m.id] || 0) % m.phrases.length) + 1) + ' من ' + m.phrases.length; }
-function preview() { if (UI.sound === 'click') click(); else if (UI.sound === 'piano') { const a = ensureAudio(), m = curMel(); if (a && m) { const ph = m.phrases[(POS[m.id] || 0) % m.phrases.length]; playStep(ph[0]); } } }
+function updPos() { const el = $('#mPos'); if (!el) return; const m = curMel(); el.textContent = 'الجملة التالية تبدأ من النغمة: ' + ((POS[m.id] || 0) + 1) + ' من ' + m.steps.length; }
+function preview() { if (UI.sound === 'click') click(); else if (UI.sound === 'piano') { const a = ensureAudio(), m = curMel(); if (a && m) playStep(m.steps[(POS[m.id] || 0) % m.steps.length]); } }
 function renderMelodies() {
-  $('#mList').innerHTML = allMel().map(m => '<div class="topt"><button type="button" class="tb" role="radio" aria-checked="' + (curMel().id === m.id) + '" data-m="' + esc(m.id) + '"><span><span class="tn">' + esc(m.name) + '</span><span class="td">' + m.phrases.length + ' جملة' + (m.builtin ? '' : ' · مستوردة') + '</span></span></button>' + (m.builtin ? '' : '<button type="button" class="btn sm" data-md="' + esc(m.id) + '">حذف</button>') + '</div>').join('');
+  $('#mList').innerHTML = allMel().map(m => '<div class="topt"><button type="button" class="tb" role="radio" aria-checked="' + (curMel().id === m.id) + '" data-m="' + esc(m.id) + '"><span><span class="tn">' + esc(m.name) + '</span><span class="td">' + m.steps.length + ' نغمة' + (m.builtin ? '' : ' · مستوردة') + '</span></span></button>' + (m.builtin ? '' : '<button type="button" class="btn sm" data-md="' + esc(m.id) + '">حذف</button>') + '</div>').join('');
   const el = $('#mMsg'); el.hidden = !MMSG; if (MMSG) { el.textContent = MMSG.text; el.className = 'hint' + (MMSG.err ? ' err' : ''); } updPos();
 }
 $('#sMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; UI.sound = b.dataset.v; store.set(UKEY, JSON.stringify(UI)); applyUI(); if (UI.sound === 'off') { if (silentEl) silentEl.pause(); } else { ensureAudio(); preview(); } });
@@ -604,7 +596,7 @@ async function importMelodies(file) {
   if (!d || typeof d !== 'object' || d.app !== MEL_APP) return fail('هذا الملف ليس ملف مقطوعات لهذه اللعبة.');
   const list = Array.isArray(d.melodies) ? d.melodies : [d], good = [], seen = {}; let bad = 0, skipped = 0;
   list.slice(0, 12).forEach(x => { const m = cleanMelody(x); if (!m) bad++; else if (!seen[m.id]) { seen[m.id] = 1; good.push(m); } });
-  if (!good.length) return fail('لا توجد مقطوعة صالحة في الملف. تأكد من أسماء النغمات (مثل C4 أو F#5) وأن لها اسمًا وجملة واحدة على الأقل.');
+  if (!good.length) return fail('لا توجد مقطوعة صالحة في الملف. تأكد من أسماء النغمات (مثل C4 أو F#5) وأن فيها نغمتين على الأقل.');
   good.forEach(m => { const i = custom.findIndex(x => x.id === m.id); if (i >= 0) custom[i] = m; else if (custom.length < 12) custom.push(m); else skipped++; });
   UI.mel = good[0].id; POS[UI.mel] = 0; store.set(UKEY, JSON.stringify(UI)); saveMelodies(); savePos();
   MMSG = { err: false, text: 'تم استيراد ' + (good.length - skipped) + ' مقطوعة وتحديد «' + good[0].name + '».' + (bad ? ' تجاهل ' + bad + ' غير صالحة.' : '') + (skipped ? ' لم تتسع القائمة (الحد 12).' : '') }; renderMelodies();
